@@ -32,22 +32,22 @@ An end-to-end data science project that provides detailed insights and visualiza
 ## 💻 Local Installation
 To run this project on your local machine, follow these steps:
 
-### \ Clone the repository:
+### Clone the repository:
 
 ```Bash
 git clone https://github.com/Rishita560/WhatsApp-Chat-Insights-Engine.git
 ```
-### \ Navigate to the project directory:
+### Navigate to the project directory:
 
 ```Bash
 cd WhatsApp-Chat-Insights-Engine
 ```
-### \ Install the required dependencies:
+### Install the required dependencies:
 
 ```Bash
 pip install -r requirements.txt
 ```
-### \ Run the Streamlit app:
+### Run the Streamlit app:
 
 ```Bash
 streamlit run app.py
