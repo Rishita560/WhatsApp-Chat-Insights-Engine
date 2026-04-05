@@ -1,5 +1,7 @@
 # WhatsApp Chat Insights Engine
 
+**Live Demo:** https://whatsapp-chat-insights-engine.streamlit.app/
+
 An end-to-end data science project that provides detailed insights and visualizations from WhatsApp chat exports. This application works for both individual and group chats, allowing users to discover patterns in their conversations.
 
 ## 🚀 Features
