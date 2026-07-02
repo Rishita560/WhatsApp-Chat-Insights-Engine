@@ -1,0 +1,86 @@
+from fastapi import APIRouter
+from app.services.chat_service import (
+    upload_chat,
+    save_messages,
+)
+from app.services.chat_service import get_chat_dataframe
+from app.services.helper import fetch_stats
+from app.schemas.analytics import StatsResponse
+
+router = APIRouter(
+    prefix="/api/v1/chats",
+    tags=["Chats"]
+)
+
+
+from fastapi import APIRouter, Depends, UploadFile, File
+from sqlalchemy.orm import Session
+import os
+
+from app.database.database import get_db
+from app.dependencies import get_current_user
+from app.models.user import User
+from app.schemas.chat import ChatResponse
+from app.services.chat_service import upload_chat
+
+router = APIRouter(
+    prefix="/api/v1/chats",
+    tags=["Chats"]
+)
+
+
+@router.post(
+    "/upload",
+    response_model=ChatResponse
+)
+def upload_chat_file(
+    file: UploadFile = File(...),
+    current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+):
+    chat = upload_chat(
+        db=db,
+        user_id=current_user.id,
+        chat_name=os.path.splitext(file.filename)[0],
+        file_name=file.filename,
+    )
+
+    contents = file.file.read().decode("utf-8")
+
+    from app.services.preprocessor import preprocess
+
+    df = preprocess(contents)
+
+    save_messages(
+    db=db,
+    chat_id=chat.id,
+    df=df
+)
+
+    return chat
+
+@router.get(
+    "/{chat_id}/stats",
+    response_model=StatsResponse
+)
+def get_chat_stats(
+    chat_id: int,
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    df = get_chat_dataframe(
+        db=db,
+        chat_id=chat_id
+    )
+
+    total_messages, words, media, links = fetch_stats(
+        "Overall",
+        df
+    )
+
+    return {
+        "total_messages": total_messages,
+        "total_words": words,
+        "media_shared": media,
+        "links_shared": links,
+    }

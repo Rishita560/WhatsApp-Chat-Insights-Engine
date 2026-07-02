@@ -28,3 +28,34 @@ def register_user(db: Session, user_data: UserRegister):
     db.refresh(new_user)
 
     return new_user
+
+from app.utils.security import (
+    verify_password,
+    create_access_token,
+)
+
+
+def login_user(db: Session, email: str, password: str):
+    user = (
+        db.query(User)
+        .filter(User.email == email)
+        .first()
+    )
+
+    if not user:
+        return None
+
+    if not verify_password(password, user.password_hash):
+        return None
+
+    token = create_access_token(
+        data={
+            "sub": str(user.id),
+            "email": user.email
+        }
+    )
+
+    return {
+        "access_token": token,
+        "token_type": "bearer"
+    }
