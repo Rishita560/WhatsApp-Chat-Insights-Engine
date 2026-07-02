@@ -10,3 +10,4 @@ from .daily_timeline import DailyTimelineResponse
 from .activity import ActivityResponse
 from .monthly_activity import MonthlyActivityResponse
 from .activity_heatmap import ActivityHeatmapResponse
+from .active_users import ActiveUsersResponse

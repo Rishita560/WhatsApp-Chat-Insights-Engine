@@ -7,6 +7,7 @@ from app.services.helper import daily_timeline
 from app.services.helper import week_activity_map
 from app.services.helper import month_activity_map
 from app.services.helper import activity_heatmap
+from app.services.helper import most_active_users
 
 def upload_chat(
     db: Session,
@@ -225,4 +226,20 @@ def get_activity_heatmap(
         "days": heatmap.index.tolist(),
         "periods": heatmap.columns.tolist(),
         "values": heatmap.values.tolist()
+    }
+    
+def get_most_active_users(
+    chat_id: int,
+    db: Session
+):
+    df = get_chat_dataframe(
+        db=db,
+        chat_id=chat_id
+    )
+
+    activity = most_active_users(df)
+
+    return {
+        "users": activity.index.tolist(),
+        "message_counts": activity.values.tolist()
     }

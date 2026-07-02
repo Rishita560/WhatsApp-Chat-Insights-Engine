@@ -16,6 +16,7 @@ from app.schemas.daily_timeline import DailyTimelineResponse
 from app.schemas.activity import ActivityResponse
 from app.schemas.monthly_activity import MonthlyActivityResponse
 from app.schemas.activity_heatmap import ActivityHeatmapResponse
+from app.schemas.active_users import ActiveUsersResponse
 
 from app.services.chat_service import (
     upload_chat,
@@ -31,6 +32,7 @@ from app.services.preprocessor import preprocess
 from app.services.chat_service import get_week_activity
 from app.services.chat_service import get_month_activity
 from app.services.chat_service import get_activity_heatmap
+from app.services.chat_service import get_most_active_users
 
 router = APIRouter(
     prefix="/api/v1/chats",
@@ -162,6 +164,21 @@ def activity_heatmap_endpoint(
     current_user: User = Depends(get_current_user),
 ):
     return get_activity_heatmap(
+        chat_id=chat_id,
+        db=db
+    )
+    
+@router.get(
+    "/{chat_id}/active-users",
+    response_model=ActiveUsersResponse,
+    summary="Most Active Users"
+)
+def active_users(
+    chat_id: int,
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    return get_most_active_users(
         chat_id=chat_id,
         db=db
     )
