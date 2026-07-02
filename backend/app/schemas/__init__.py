@@ -6,3 +6,4 @@ from app.schemas.auth import (
 )
 from app.schemas.chat import ChatResponse
 from app.schemas.timeline import TimelineResponse
+from .daily_timeline import DailyTimelineResponse

@@ -1,33 +1,30 @@
-from fastapi import APIRouter
+import os
+from typing import List
+
+from fastapi import APIRouter, Depends, UploadFile, File
+from sqlalchemy.orm import Session
+
+from app.database.database import get_db
+from app.dependencies import get_current_user
+from app.models.user import User
+
+from app.schemas.chat import ChatResponse
+from app.schemas.analytics import StatsResponse
+from app.schemas.chat_list import ChatListResponse
+from app.schemas.timeline import TimelineResponse
+from app.schemas.daily_timeline import DailyTimelineResponse
+
 from app.services.chat_service import (
     upload_chat,
     save_messages,
 )
 from app.services.chat_service import get_chat_dataframe
 from app.services.helper import fetch_stats
-from app.schemas.analytics import StatsResponse
-from typing import List
-from app.schemas.chat_list import ChatListResponse
 from app.services.chat_service import get_user_chats
 from app.services.chat_service import delete_chat
-from app.schemas.timeline import TimelineResponse
 from app.services.chat_service import get_monthly_timeline
-
-router = APIRouter(
-    prefix="/api/v1/chats",
-    tags=["Chats"]
-)
-
-
-from fastapi import APIRouter, Depends, UploadFile, File
-from sqlalchemy.orm import Session
-import os
-
-from app.database.database import get_db
-from app.dependencies import get_current_user
-from app.models.user import User
-from app.schemas.chat import ChatResponse
-from app.services.chat_service import upload_chat
+from app.services.chat_service import get_daily_timeline
+from app.services.preprocessor import preprocess
 
 router = APIRouter(
     prefix="/api/v1/chats",
@@ -52,8 +49,6 @@ def upload_chat_file(
     )
 
     contents = file.file.read().decode("utf-8")
-
-    from app.services.preprocessor import preprocess
 
     df = preprocess(contents)
 
@@ -101,6 +96,21 @@ def monthly_chat_timeline(
     current_user: User = Depends(get_current_user),
 ):
     return get_monthly_timeline(
+        chat_id=chat_id,
+        db=db
+    )
+    
+@router.get(
+    "/{chat_id}/daily-timeline",
+    response_model=DailyTimelineResponse,
+    summary="Daily Chat Timeline"
+)
+def daily_chat_timeline(
+    chat_id: int,
+    db: Session = Depends(get_db),
+    current_user=Depends(get_current_user)
+):
+    return get_daily_timeline(
         chat_id=chat_id,
         db=db
     )

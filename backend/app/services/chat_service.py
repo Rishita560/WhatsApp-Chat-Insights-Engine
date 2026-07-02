@@ -3,6 +3,7 @@ from app.models.chat import Chat
 from app.models.message import Message
 from app.services.helper import monthly_timeline
 from app.services.preprocessor import preprocess
+from app.services.helper import daily_timeline
 
 def upload_chat(
     db: Session,
@@ -146,4 +147,21 @@ def get_monthly_timeline(
     return {
         "labels": timeline["time"].tolist(),
         "values": timeline["message"].tolist()
+    }
+    
+def get_daily_timeline(
+    chat_id: int,
+    db: Session
+):
+
+    df = get_chat_dataframe(db, chat_id)
+
+    timeline = daily_timeline(
+        "Overall",
+        df
+    )
+
+    return {
+        "dates": timeline["only_date"].astype(str).tolist(),
+        "messages": timeline["message"].tolist()
     }
