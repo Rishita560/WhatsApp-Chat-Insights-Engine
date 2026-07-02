@@ -5,6 +5,7 @@ from collections import Counter
 import emoji
 import re
 import os
+from wordcloud import STOPWORDS
 
 extract = URLExtract()
 
@@ -241,3 +242,62 @@ def most_common_words(df):
     common = Counter(words).most_common(20)
 
     return common
+
+def generate_wordcloud(df):
+
+    import os
+    import re
+
+    file_path = os.path.join(
+        os.path.dirname(__file__),
+        "../assets/stop_hinglish.txt"
+    )
+
+    with open(file_path, "r", encoding="utf-8") as f:
+        custom_stopwords = {
+            word.strip().lower()
+            for word in f.readlines()
+        }
+
+    stop_words = STOPWORDS.union(custom_stopwords)
+
+    df = df[df["user"] != "group_notification"]
+
+    frequencies = {}
+
+    for message in df["message"]:
+
+        message = message.lower()
+
+        message = re.sub(
+            r"http\S+",
+            "",
+            message
+        )
+
+        message = re.sub(
+            r"[^\w\s]",
+            " ",
+            message
+        )
+
+        for word in message.split():
+
+            if (
+                len(word) > 2
+                and word not in stop_words
+                and word != "media"
+                and word != "omitted"
+            ):
+
+                frequencies[word] = (
+                    frequencies.get(word, 0) + 1
+                )
+
+    return dict(
+        sorted(
+            frequencies.items(),
+            key=lambda x: x[1],
+            reverse=True
+        )[:100]
+    )

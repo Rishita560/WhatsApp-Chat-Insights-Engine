@@ -13,3 +13,4 @@ from .activity_heatmap import ActivityHeatmapResponse
 from .active_users import ActiveUsersResponse
 from .emoji_analysis import EmojiAnalysisResponse
 from .common_words import CommonWordsResponse
+from .wordcloud import WordCloudResponse

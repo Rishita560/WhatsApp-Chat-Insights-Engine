@@ -10,6 +10,7 @@ from app.services.helper import activity_heatmap
 from app.services.helper import most_active_users
 from app.services.helper import emoji_analysis
 from app.services.helper import most_common_words
+from app.services.helper import generate_wordcloud
 
 def upload_chat(
     db: Session,
@@ -276,4 +277,19 @@ def get_common_words(
     return {
         "words": [item[0] for item in common],
         "counts": [item[1] for item in common]
+    }
+    
+def get_wordcloud(
+    chat_id: int,
+    db: Session
+):
+    df = get_chat_dataframe(
+        db=db,
+        chat_id=chat_id
+    )
+
+    frequencies = generate_wordcloud(df)
+
+    return {
+        "frequencies": frequencies
     }
