@@ -8,3 +8,4 @@ from app.schemas.chat import ChatResponse
 from app.schemas.timeline import TimelineResponse
 from .daily_timeline import DailyTimelineResponse
 from .activity import ActivityResponse
+from .monthly_activity import MonthlyActivityResponse

@@ -14,6 +14,7 @@ from app.schemas.chat_list import ChatListResponse
 from app.schemas.timeline import TimelineResponse
 from app.schemas.daily_timeline import DailyTimelineResponse
 from app.schemas.activity import ActivityResponse
+from app.schemas.monthly_activity import MonthlyActivityResponse
 
 from app.services.chat_service import (
     upload_chat,
@@ -27,6 +28,7 @@ from app.services.chat_service import get_monthly_timeline
 from app.services.chat_service import get_daily_timeline
 from app.services.preprocessor import preprocess
 from app.services.chat_service import get_week_activity
+from app.services.chat_service import get_month_activity
 
 router = APIRouter(
     prefix="/api/v1/chats",
@@ -132,6 +134,22 @@ def weekly_activity(
         db=db
     )
 
+@router.get(
+    "/{chat_id}/monthly-activity",
+    response_model=MonthlyActivityResponse,
+    summary="Monthly Activity"
+)
+def monthly_activity(
+    chat_id: int,
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    return get_month_activity(
+        chat_id=chat_id,
+        db=db
+    )
+    
+    
 @router.get(
     "",
     response_model=List[ChatListResponse]
