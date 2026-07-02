@@ -6,6 +6,7 @@ from app.services.preprocessor import preprocess
 from app.services.helper import daily_timeline
 from app.services.helper import week_activity_map
 from app.services.helper import month_activity_map
+from app.services.helper import activity_heatmap
 
 def upload_chat(
     db: Session,
@@ -204,4 +205,24 @@ def get_month_activity(
     return {
         "labels": activity.index.tolist(),
         "values": activity.values.tolist()
+    }
+    
+def get_activity_heatmap(
+    chat_id: int,
+    db: Session
+):
+    df = get_chat_dataframe(
+        db=db,
+        chat_id=chat_id
+    )
+
+    heatmap = activity_heatmap(
+        "Overall",
+        df
+    )
+
+    return {
+        "days": heatmap.index.tolist(),
+        "periods": heatmap.columns.tolist(),
+        "values": heatmap.values.tolist()
     }
