@@ -150,3 +150,27 @@ def daily_timeline(selected_user, df):
     )
 
     return timeline
+
+def week_activity_map(selected_user, df):
+
+    if selected_user != "Overall":
+        df = df[df["user"] == selected_user]
+
+    activity = (
+        df["day_name"]
+        .value_counts()
+        .reindex(
+            [
+                "Monday",
+                "Tuesday",
+                "Wednesday",
+                "Thursday",
+                "Friday",
+                "Saturday",
+                "Sunday",
+            ],
+            fill_value=0,
+        )
+    )
+
+    return activity

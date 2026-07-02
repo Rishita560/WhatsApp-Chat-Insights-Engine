@@ -13,6 +13,7 @@ from app.schemas.analytics import StatsResponse
 from app.schemas.chat_list import ChatListResponse
 from app.schemas.timeline import TimelineResponse
 from app.schemas.daily_timeline import DailyTimelineResponse
+from app.schemas.activity import ActivityResponse
 
 from app.services.chat_service import (
     upload_chat,
@@ -25,6 +26,7 @@ from app.services.chat_service import delete_chat
 from app.services.chat_service import get_monthly_timeline
 from app.services.chat_service import get_daily_timeline
 from app.services.preprocessor import preprocess
+from app.services.chat_service import get_week_activity
 
 router = APIRouter(
     prefix="/api/v1/chats",
@@ -111,6 +113,21 @@ def daily_chat_timeline(
     current_user=Depends(get_current_user)
 ):
     return get_daily_timeline(
+        chat_id=chat_id,
+        db=db
+    )
+    
+@router.get(
+    "/{chat_id}/weekly-activity",
+    response_model=ActivityResponse,
+    summary="Weekly Activity"
+)
+def weekly_activity(
+    chat_id: int,
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    return get_week_activity(
         chat_id=chat_id,
         db=db
     )

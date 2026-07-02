@@ -4,6 +4,7 @@ from app.models.message import Message
 from app.services.helper import monthly_timeline
 from app.services.preprocessor import preprocess
 from app.services.helper import daily_timeline
+from app.services.helper import week_activity_map
 
 def upload_chat(
     db: Session,
@@ -164,4 +165,23 @@ def get_daily_timeline(
     return {
         "dates": timeline["only_date"].astype(str).tolist(),
         "messages": timeline["message"].tolist()
+    }
+    
+def get_week_activity(
+    chat_id: int,
+    db: Session
+):
+    df = get_chat_dataframe(
+        db=db,
+        chat_id=chat_id
+    )
+
+    activity = week_activity_map(
+        "Overall",
+        df
+    )
+
+    return {
+        "labels": activity.index.tolist(),
+        "values": activity.values.tolist()
     }
