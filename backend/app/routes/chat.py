@@ -6,6 +6,9 @@ from app.services.chat_service import (
 from app.services.chat_service import get_chat_dataframe
 from app.services.helper import fetch_stats
 from app.schemas.analytics import StatsResponse
+from typing import List
+from app.schemas.chat_list import ChatListResponse
+from app.services.chat_service import get_user_chats
 
 router = APIRouter(
     prefix="/api/v1/chats",
@@ -84,3 +87,18 @@ def get_chat_stats(
         "media_shared": media,
         "links_shared": links,
     }
+
+@router.get(
+    "",
+    response_model=List[ChatListResponse]
+)
+def get_my_chats(
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    chats = get_user_chats(
+        db=db,
+        user_id=current_user.id
+    )
+
+    return chats

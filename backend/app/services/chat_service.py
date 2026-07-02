@@ -65,3 +65,17 @@ def get_chat_dataframe(
     df = pd.DataFrame(data)
 
     return df
+
+
+def get_user_chats(
+    db: Session,
+    user_id: int
+):
+    chats = (
+        db.query(Chat)
+        .filter(Chat.user_id == user_id)
+        .order_by(Chat.uploaded_at.desc())
+        .all()
+    )
+
+    return chats
