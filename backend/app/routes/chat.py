@@ -10,6 +10,8 @@ from typing import List
 from app.schemas.chat_list import ChatListResponse
 from app.services.chat_service import get_user_chats
 from app.services.chat_service import delete_chat
+from app.schemas.timeline import TimelineResponse
+from app.services.chat_service import get_monthly_timeline
 
 router = APIRouter(
     prefix="/api/v1/chats",
@@ -88,6 +90,20 @@ def get_chat_stats(
         "media_shared": media,
         "links_shared": links,
     }
+
+@router.get(
+    "/{chat_id}/timeline",
+    response_model=TimelineResponse
+)
+def monthly_chat_timeline(
+    chat_id: int,
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    return get_monthly_timeline(
+        chat_id=chat_id,
+        db=db
+    )
 
 @router.get(
     "",

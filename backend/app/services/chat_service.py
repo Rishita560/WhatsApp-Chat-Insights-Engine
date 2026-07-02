@@ -1,7 +1,8 @@
 from sqlalchemy.orm import Session
 from app.models.chat import Chat
 from app.models.message import Message
-
+from app.services.helper import monthly_timeline
+from app.services.preprocessor import preprocess
 
 def upload_chat(
     db: Session,
@@ -64,6 +65,28 @@ def get_chat_dataframe(
 
     df = pd.DataFrame(data)
 
+    # Recreate derived date columns
+    df["only_date"] = df["date"].dt.date
+    df["year"] = df["date"].dt.year
+    df["month_num"] = df["date"].dt.month
+    df["month"] = df["date"].dt.month_name()
+    df["day"] = df["date"].dt.day
+    df["day_name"] = df["date"].dt.day_name()
+    df["hour"] = df["date"].dt.hour
+    df["minute"] = df["date"].dt.minute
+
+    period = []
+
+    for hour in df["hour"]:
+        if hour == 23:
+            period.append("23-00")
+        elif hour == 0:
+            period.append("00-1")
+        else:
+            period.append(f"{hour}-{hour+1}")
+
+    df["period"] = period
+
     return df
 
 
@@ -105,3 +128,22 @@ def delete_chat(
 
     db.delete(chat)
     db.commit()
+
+def get_monthly_timeline(
+    chat_id: int,
+    db: Session,
+):
+    df = get_chat_dataframe(
+        chat_id=chat_id,
+        db=db
+    )
+
+    timeline = monthly_timeline(
+        "Overall",
+        df
+    )
+
+    return {
+        "labels": timeline["time"].tolist(),
+        "values": timeline["message"].tolist()
+    }

@@ -5,3 +5,4 @@ from app.schemas.auth import (
     Token,
 )
 from app.schemas.chat import ChatResponse
+from app.schemas.timeline import TimelineResponse
