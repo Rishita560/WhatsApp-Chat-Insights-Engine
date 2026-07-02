@@ -79,3 +79,29 @@ def get_user_chats(
     )
 
     return chats
+
+from fastapi import HTTPException
+
+
+def delete_chat(
+    db: Session,
+    chat_id: int,
+    user_id: int
+):
+    chat = (
+        db.query(Chat)
+        .filter(
+            Chat.id == chat_id,
+            Chat.user_id == user_id
+        )
+        .first()
+    )
+
+    if not chat:
+        raise HTTPException(
+            status_code=404,
+            detail="Chat not found."
+        )
+
+    db.delete(chat)
+    db.commit()

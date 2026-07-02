@@ -9,6 +9,7 @@ from app.schemas.analytics import StatsResponse
 from typing import List
 from app.schemas.chat_list import ChatListResponse
 from app.services.chat_service import get_user_chats
+from app.services.chat_service import delete_chat
 
 router = APIRouter(
     prefix="/api/v1/chats",
@@ -102,3 +103,19 @@ def get_my_chats(
     )
 
     return chats
+
+@router.delete("/{chat_id}")
+def remove_chat(
+    chat_id: int,
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    delete_chat(
+        db=db,
+        chat_id=chat_id,
+        user_id=current_user.id
+    )
+
+    return {
+        "message": "Chat deleted successfully."
+    }
