@@ -18,6 +18,7 @@ from app.schemas.monthly_activity import MonthlyActivityResponse
 from app.schemas.activity_heatmap import ActivityHeatmapResponse
 from app.schemas.active_users import ActiveUsersResponse
 from app.schemas.emoji_analysis import EmojiAnalysisResponse
+from app.schemas.common_words import CommonWordsResponse
 
 from app.services.chat_service import (
     upload_chat,
@@ -35,6 +36,7 @@ from app.services.chat_service import get_month_activity
 from app.services.chat_service import get_activity_heatmap
 from app.services.chat_service import get_most_active_users
 from app.services.chat_service import get_emoji_analysis
+from app.services.chat_service import get_common_words
 
 router = APIRouter(
     prefix="/api/v1/chats",
@@ -199,7 +201,23 @@ def emoji_analysis_endpoint(
         chat_id=chat_id,
         db=db
     )   
+
+@router.get(
+    "/{chat_id}/common-words",
+    response_model=CommonWordsResponse,
+    summary="Most Common Words"
+)
+def common_words_endpoint(
+    chat_id: int,
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    return get_common_words(
+        chat_id=chat_id,
+        db=db
+    )
     
+        
 @router.get(
     "",
     response_model=List[ChatListResponse]

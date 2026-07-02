@@ -3,6 +3,8 @@ from wordcloud import WordCloud
 import pandas as pd
 from collections import Counter
 import emoji
+import re
+import os
 
 extract = URLExtract()
 
@@ -194,3 +196,48 @@ def emoji_analysis(df):
     counts = Counter(emojis).most_common()
 
     return counts
+
+def most_common_words(df):
+    file_path = os.path.join(
+        os.path.dirname(__file__),
+        "../assets/stop_hinglish.txt"
+    )
+
+    with open(file_path, "r", encoding="utf-8") as f:
+        stop_words = set(
+            word.strip().lower()
+            for word in f.readlines()
+        )
+
+    words = []
+
+    df = df[df["user"] != "group_notification"]
+
+    for message in df["message"]:
+        message = message.lower()
+
+        message = re.sub(
+            r"http\S+",
+            "",
+            message
+        )
+
+        message = re.sub(
+            r"[^\w\s]",
+            " ",
+            message
+        )
+
+        for word in message.split():
+
+            if (
+                word
+                and word not in stop_words
+                and word != "<media"
+                and word != "omitted>"
+            ):
+                words.append(word)
+
+    common = Counter(words).most_common(20)
+
+    return common
