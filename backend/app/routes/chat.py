@@ -17,6 +17,7 @@ from app.schemas.activity import ActivityResponse
 from app.schemas.monthly_activity import MonthlyActivityResponse
 from app.schemas.activity_heatmap import ActivityHeatmapResponse
 from app.schemas.active_users import ActiveUsersResponse
+from app.schemas.emoji_analysis import EmojiAnalysisResponse
 
 from app.services.chat_service import (
     upload_chat,
@@ -33,6 +34,7 @@ from app.services.chat_service import get_week_activity
 from app.services.chat_service import get_month_activity
 from app.services.chat_service import get_activity_heatmap
 from app.services.chat_service import get_most_active_users
+from app.services.chat_service import get_emoji_analysis
 
 router = APIRouter(
     prefix="/api/v1/chats",
@@ -182,6 +184,21 @@ def active_users(
         chat_id=chat_id,
         db=db
     )
+   
+@router.get(
+    "/{chat_id}/emoji-analysis",
+    response_model=EmojiAnalysisResponse,
+    summary="Emoji Analysis"
+)
+def emoji_analysis_endpoint(
+    chat_id: int,
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    return get_emoji_analysis(
+        chat_id=chat_id,
+        db=db
+    )   
     
 @router.get(
     "",

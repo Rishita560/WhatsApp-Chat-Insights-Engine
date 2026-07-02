@@ -8,6 +8,7 @@ from app.services.helper import week_activity_map
 from app.services.helper import month_activity_map
 from app.services.helper import activity_heatmap
 from app.services.helper import most_active_users
+from app.services.helper import emoji_analysis
 
 def upload_chat(
     db: Session,
@@ -242,4 +243,20 @@ def get_most_active_users(
     return {
         "users": activity.index.tolist(),
         "message_counts": activity.values.tolist()
+    }
+    
+def get_emoji_analysis(
+    chat_id: int,
+    db: Session
+):
+    df = get_chat_dataframe(
+        db=db,
+        chat_id=chat_id
+    )
+
+    emoji_data = emoji_analysis(df)
+
+    return {
+        "emojis": [item[0] for item in emoji_data],
+        "counts": [item[1] for item in emoji_data]
     }

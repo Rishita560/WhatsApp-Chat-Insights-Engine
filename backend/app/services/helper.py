@@ -130,6 +130,7 @@ def month_activity_map(selected_user,df):
     return df['month'].value_counts()
 
 def most_active_users(df):
+    df = df[df["user"] != "group_notification"]
     return df["user"].value_counts()
 
 def activity_heatmap(selected_user,df):
@@ -177,3 +178,19 @@ def week_activity_map(selected_user, df):
     )
 
     return activity
+
+def emoji_analysis(df):
+    emojis = []
+
+    for message in df["message"]:
+        emojis.extend(
+            [
+                c
+                for c in message
+                if c in emoji.EMOJI_DATA
+            ]
+        )
+
+    counts = Counter(emojis).most_common()
+
+    return counts
